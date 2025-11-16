@@ -1,0 +1,174 @@
+.
+├── CLAUDE.md
+├── README.md
+├── START.md
+├── backend
+│   ├── __pycache__
+│   │   ├── main.cpython-311.pyc
+│   │   └── main.cpython-313.pyc
+│   ├── alembic
+│   │   ├── __pycache__
+│   │   ├── env.py
+│   │   ├── script.py.mako
+│   │   └── versions
+│   ├── alembic.ini
+│   ├── api
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   ├── base.py
+│   │   └── v1
+│   ├── core
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   ├── config.py
+│   │   ├── security.py
+│   │   └── ton_service.py
+│   ├── db
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   ├── base.py
+│   │   ├── base_class.py
+│   │   ├── models
+│   │   ├── repository
+│   │   └── session.py
+│   ├── game_engine
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   ├── battle_engine.py
+│   │   ├── breeding_engine.py
+│   │   ├── economy_manager.py
+│   │   ├── energy_manager.py
+│   │   ├── farming_engine.py
+│   │   ├── farming_logic.py
+│   │   ├── quest_manager.py
+│   │   ├── referral_manager.py
+│   │   └── season_manager.py
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── schemas
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   ├── achievement.py
+│   │   ├── battle.py
+│   │   ├── breeding.py
+│   │   ├── element.py
+│   │   ├── farming.py
+│   │   ├── item.py
+│   │   ├── nft.py
+│   │   ├── pet.py
+│   │   ├── pet_species.py
+│   │   ├── quest.py
+│   │   ├── reward.py
+│   │   ├── solo_run.py
+│   │   ├── tournament.py
+│   │   ├── transaction.py
+│   │   └── user.py
+│   ├── seed_db.py
+│   ├── server.log
+│   ├── telegram_bot.py
+│   ├── tests
+│   └── venv
+│       ├── bin
+│       ├── include
+│       ├── lib
+│       └── pyvenv.cfg
+├── frontend
+│   ├── index.html
+│   ├── node_modules
+│   │   ├── @babel
+│   │   ├── @esbuild
+│   │   ├── @jridgewell
+│   │   ├── @remix-run
+│   │   ├── @rolldown
+│   │   ├── @rollup
+│   │   ├── @tonconnect
+│   │   ├── @twa-dev
+│   │   ├── @types
+│   │   ├── @vitejs
+│   │   ├── asynckit
+│   │   ├── axios
+│   │   ├── baseline-browser-mapping
+│   │   ├── browserslist
+│   │   ├── call-bind-apply-helpers
+│   │   ├── caniuse-lite
+│   │   ├── classnames
+│   │   ├── combined-stream
+│   │   ├── convert-source-map
+│   │   ├── csstype
+│   │   ├── debug
+│   │   ├── deepmerge
+│   │   ├── delayed-stream
+│   │   ├── dunder-proto
+│   │   ├── electron-to-chromium
+│   │   ├── es-define-property
+│   │   ├── es-errors
+│   │   ├── es-object-atoms
+│   │   ├── es-set-tostringtag
+│   │   ├── esbuild
+│   │   ├── escalade
+│   │   ├── eventsource
+│   │   ├── follow-redirects
+│   │   ├── form-data
+│   │   ├── function-bind
+│   │   ├── gensync
+│   │   ├── get-intrinsic
+│   │   ├── get-proto
+│   │   ├── gopd
+│   │   ├── has-symbols
+│   │   ├── has-tostringtag
+│   │   ├── hasown
+│   │   ├── js-tokens
+│   │   ├── jsesc
+│   │   ├── json5
+│   │   ├── loose-envify
+│   │   ├── lru-cache
+│   │   ├── math-intrinsics
+│   │   ├── mime-db
+│   │   ├── mime-types
+│   │   ├── ms
+│   │   ├── nanoid
+│   │   ├── node-fetch
+│   │   ├── node-releases
+│   │   ├── picocolors
+│   │   ├── postcss
+│   │   ├── proxy-from-env
+│   │   ├── react
+│   │   ├── react-dom
+│   │   ├── react-refresh
+│   │   ├── react-router
+│   │   ├── react-router-dom
+│   │   ├── rollup
+│   │   ├── scheduler
+│   │   ├── semver
+│   │   ├── source-map-js
+│   │   ├── tr46
+│   │   ├── tweetnacl
+│   │   ├── tweetnacl-util
+│   │   ├── typescript
+│   │   ├── ua-parser-js
+│   │   ├── update-browserslist-db
+│   │   ├── use-sync-external-store
+│   │   ├── vite
+│   │   ├── webidl-conversions
+│   │   ├── whatwg-url
+│   │   ├── yallist
+│   │   └── zustand
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── public
+│   │   └── tonconnect-manifest.json
+│   ├── src
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── components
+│   │   ├── index.css
+│   │   ├── main.jsx
+│   │   ├── pages
+│   │   ├── services
+│   │   ├── store
+│   │   ├── styles
+│   │   └── utils
+│   └── vite.config.js
+└── structure.txt
+
+112 directories, 60 files

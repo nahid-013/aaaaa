@@ -1,0 +1,239 @@
+.app {
+  min-height: 100vh;
+  padding-bottom: 80px;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+.page {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.page-header {
+  margin-bottom: 20px;
+}
+
+.page-title {
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: 700;
+  margin-bottom: 8px;
+  word-wrap: break-word;
+}
+
+.page-subtitle {
+  color: var(--tg-theme-hint-color);
+  font-size: clamp(12px, 3vw, 14px);
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 12px;
+  }
+
+  .page-header {
+    margin-bottom: 16px;
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, rgba(36, 129, 204, 0.1), rgba(36, 129, 204, 0.05));
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  min-width: 0;
+}
+
+.stat-value {
+  font-size: clamp(20px, 4vw, 24px);
+  font-weight: 700;
+  color: var(--tg-theme-link-color);
+  word-break: break-word;
+}
+
+.stat-label {
+  font-size: clamp(10px, 2.5vw, 12px);
+  color: var(--tg-theme-hint-color);
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+}
+
+.pet-card {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: transform 0.2s;
+  width: 100%;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pet-card:active {
+  transform: scale(0.98);
+}
+
+.pet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pet-name {
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 600;
+  word-wrap: break-word;
+  flex: 1;
+  min-width: 0;
+}
+
+.pet-rarity {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: clamp(10px, 2.5vw, 12px);
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .pet-card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .pet-rarity {
+    padding: 3px 10px;
+  }
+}
+
+.rarity-common { background: #9e9e9e; color: white; }
+.rarity-rare { background: #2196F3; color: white; }
+.rarity-epic { background: #9C27B0; color: white; }
+.rarity-legendary { background: #FF9800; color: white; }
+.rarity-mythical { background: #F44336; color: white; }
+
+.pet-type {
+  font-size: 14px;
+  color: var(--tg-theme-hint-color);
+  margin-bottom: 8px;
+}
+
+.pet-stats {
+  display: grid;
+  gap: 8px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.stat-name {
+  color: var(--tg-theme-hint-color);
+}
+
+.stat-value-small {
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  width: 100%;
+}
+
+.action-button {
+  background: var(--tg-theme-button-color);
+  color: var(--tg-theme-button-text-color);
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: clamp(14px, 3.5vw, 16px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-button:active {
+  opacity: 0.7;
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .action-buttons {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .action-button {
+    padding: 12px;
+  }
+}
+
+.secondary-button {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--tg-theme-text-color);
+}
+
+.danger-button {
+  background: #F44336;
+  color: white;
+}
+
+.success-button {
+  background: #4CAF50;
+  color: white;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-state-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.empty-state-text {
+  color: var(--tg-theme-hint-color);
+  margin-bottom: 20px;
+}
