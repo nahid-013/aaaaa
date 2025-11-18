@@ -4,15 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-"Gatto Game" - A Telegram Mini App NFT-based pet collection and battling game built with FastAPI (backend) and React (frontend). Players collect, breed, battle, and farm with virtual pets that can be converted to NFTs on the TON blockchain. The game features elements (Water, Fire, Air, Earth, Ether), rarity tiers (Common to Mythic), and multiple game loops including PvE quests, PvP tournaments, breeding mechanics, and passive farming.
+"Hunt" - A Telegram Mini App NFT-based pet collection and battling game built with FastAPI (backend) and React (frontend). Players collect, breed, battle, and farm with virtual pets that can be converted to NFTs on the TON blockchain. The game features elements (Water, Fire, Air, Earth, Ether), rarity tiers (Common to Mythic), and multiple game loops including PvE quests, PvP tournaments, breeding mechanics, and passive farming.
 
 **Documentation**:
-- `DOCS.md` - Complete game design specification and mechanics
-- `DOCS_RU.md` - Original Russian game design document (archived)
+- `DOCS_RU.md` - Original Russian game design document (archived, describes simplified 2-element version)
 - `README.md` - Project overview and quick start guide
-- `START.md` - Quick start commands
-- `TELEGRAM_SETUP.md` - Telegram Mini App setup guide
-- `QUICK_FIX.md` - Common issues and solutions
+- `structure.txt` - Project directory structure
 
 ## Development Commands
 
@@ -21,7 +18,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # Start backend server
 cd backend
-python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+python main.py
+# Or alternatively: python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 # Database migrations
 alembic upgrade head                    # Apply all migrations
@@ -31,11 +29,16 @@ alembic current                         # Show current migration
 
 # Seed database with test data
 cd backend
-python3 seed_db.py
+python3 seed_db.py              # Seeds elements and pet species
+python3 seed_cases.py           # Seeds cases/loot boxes
 
 # Run tests
 cd backend
-pytest
+pytest                                  # Run all tests
+pytest tests/test_battles.py            # Run specific test file
+pytest -v                               # Verbose output
+pytest --cov=. --cov-report=html        # Run with coverage report
+pytest -k "test_battle"                 # Run tests matching pattern
 ```
 
 ### Frontend (React + Vite)
@@ -103,8 +106,6 @@ ngrok http 3000
 
 **Common Mistake**: Setting `TELEGRAM_MINI_APP_URL` to backend URL causes Telegram to show raw JSON instead of the game UI!
 
-See `TELEGRAM_SETUP.md` for detailed step-by-step instructions.
-
 ## Architecture
 
 ### Backend Structure
@@ -124,6 +125,8 @@ See `TELEGRAM_SETUP.md` for detailed step-by-step instructions.
 - `battle_engine.py` - PvP combat calculation (strength, speed, stamina)
 - `breeding_engine.py` - Pet breeding logic (generation advancement, stat inheritance)
 - `farming_engine.py` - Passive income mechanics
+- `farming_logic.py` - Additional farming logic
+- `case_opening_engine.py` - Case/loot box opening mechanics
 - `economy_manager.py` - Currency system (coins, premium currency, TON)
 - `energy_manager.py` - Energy regeneration and consumption
 - `quest_manager.py` - Quest generation and completion
@@ -176,7 +179,7 @@ See `TELEGRAM_SETUP.md` for detailed step-by-step instructions.
 - `react-router-dom` - Client-side routing
 - `axios` - HTTP client for API calls
 - `zustand` - Lightweight state management
-- `i18next` / `react-i18next` - Internationalization (i18n) support
+- `i18next` / `react-i18next` / `i18next-browser-languagedetector` - Internationalization (i18n) support with automatic language detection
 
 ### API Structure
 
@@ -201,6 +204,7 @@ All API endpoints are prefixed with `/api/v1/`:
 
 **Backend Environment Variables** (`.env` in backend/):
 - `DATABASE_URL` - PostgreSQL connection string (format: `postgresql+asyncpg://user:password@localhost/gatto_game`)
+  - **Note**: Database name is `gatto_game` but project name is "Hunt" (legacy naming)
 - `SECRET_KEY` - JWT secret for authentication
 - `ALGORITHM` - JWT algorithm (default: HS256)
 - `ACCESS_TOKEN_EXPIRE_MINUTES` - JWT token expiration (default: 30)
@@ -208,7 +212,11 @@ All API endpoints are prefixed with `/api/v1/`:
 - `TELEGRAM_MINI_APP_URL` - URL to Mini App (ngrok or production)
 - `TON_API_KEY` - TON blockchain API key
 - `TON_WALLET_ADDRESS` - Game's TON wallet address
+- `TON_NFT_COLLECTION_ADDRESS` - Optional NFT collection address
 - `REDIS_URL` - Redis connection for caching (optional, default: redis://localhost:6379)
+- `PUBLIC_BASE_URL` - Public base URL for the backend (default: http://localhost:8000)
+- `FRONTEND_BASE_URL` - Frontend URL (default: http://localhost:3000)
+- `BACKEND_CORS_ORIGINS` - Comma-separated list of allowed CORS origins
 - `ENVIRONMENT` - Environment mode (development/production)
 
 See `backend/.env.example` for complete template.
@@ -234,10 +242,14 @@ Frontend uses Vite's proxy configuration in `vite.config.js` for local developme
 - Higher rarity = better farming rewards and battle performance
 
 **Element System**:
-- Five elements: Water, Fire, Air, Earth (Sand), Ether
-- Element advantages in battles (Water > Fire > Earth > Air > Water, cycle)
+- Five elements: Water, Fire, Air, Earth, Ether
+- Element advantages in battles: Fire > Earth > Air > Water > Fire (cycle)
+  - Fire strong against Earth, weak against Water
+  - Water strong against Fire, weak against Air
+  - Earth strong against Air, weak against Fire
+  - Air strong against Water, weak against Earth
 - Element synergy bonuses when using same-element teams
-- Ether is neutral/special element with unique properties
+- Ether is neutral/special element with no advantages/disadvantages
 
 **Economy**:
 - Coins (internal currency) - earned through all activities
@@ -279,6 +291,12 @@ Frontend uses Vite's proxy configuration in `vite.config.js` for local developme
 - Return descriptive error messages for game state violations
 - Check preconditions (energy, cooldowns, ownership) before operations
 
+**CORS Configuration**:
+- CORS origins should use `settings.BACKEND_CORS_ORIGINS` from config
+- Currently `main.py` has hardcoded origins - should be updated to use config settings
+- For ngrok testing, add your ngrok URL to `BACKEND_CORS_ORIGINS` in .env
+- Environment variable format: `BACKEND_CORS_ORIGINS=http://localhost:3000,https://your-ngrok-url.ngrok-free.app`
+
 ## Development Workflow
 
 1. **Adding New Features**:
@@ -292,9 +310,9 @@ Frontend uses Vite's proxy configuration in `vite.config.js` for local developme
    - Apply migration: `alembic upgrade head`
 
 2. **Testing Changes**:
-   - Start backend: `cd backend && source venv/bin/activate && python main.py`
+   - Start backend: `cd backend && python main.py`
    - Start frontend: `cd frontend && npm run dev`
-   - Use `seed_db.py` to populate test data: `cd backend && python seed_db.py`
+   - Seed test data: `cd backend && python seed_db.py && python seed_cases.py`
    - Test via frontend UI at `http://localhost:3000`
    - Test API via Swagger docs at `http://localhost:8000/api/v1/docs`
    - Verify database state: `psql gatto_game`
@@ -316,6 +334,17 @@ lsof -i :8000 | grep LISTEN | awk '{print $2}' | xargs kill -9
 
 # Or kill all uvicorn processes
 pkill -f uvicorn
+```
+
+**Server Health Check**:
+```bash
+# Check if backend is running
+curl http://localhost:8000/health
+# Should return: {"status": "healthy"}
+
+# Check API root
+curl http://localhost:8000/
+# Returns version, docs URL, and frontend URL
 ```
 
 **Database Connection Issues**:
@@ -344,6 +373,12 @@ pkill -f uvicorn
 - For ngrok, add your ngrok URL to allowed origins in main.py
 - Clear browser cache and cookies
 
+**Hardcoded ngrok URLs** (cleanup required):
+If you encounter connection issues, check for old ngrok URLs in:
+- `frontend/vite.config.js` - Look in `allowedHosts` array (line 9-11)
+- `backend/core/config.py` - Look in `BACKEND_CORS_ORIGINS` default (line 35-42)
+These should be removed or replaced with your current ngrok URL. Better practice: use environment variables instead of hardcoding.
+
 **Database Reset** (careful - deletes all data):
 ```bash
 # Drop and recreate database
@@ -356,4 +391,24 @@ alembic upgrade head
 
 # Seed with test data
 python seed_db.py
+python seed_cases.py
 ```
+
+## Important Notes
+
+**Seeded Data** (`seed_db.py`):
+- Creates 5 elements with proper advantage/disadvantage relationships
+- Seeds 11 pet species across all rarities (Common to Mythical)
+- Element cycle: Fire > Earth > Air > Water > Fire
+- Pet species by element:
+  - Fire: Phoenix (Legendary), Salamander (Rare), Ember Cat (Common)
+  - Water: Leviathan (Legendary), Kappa (Common)
+  - Earth: Golem (Epic), Tortoise (Common)
+  - Air: Griffin (Epic), Sylph (Rare), Sky Sparrow (Common)
+  - Ether: Celestial (Mythical)
+
+**Project Name Legacy**:
+- Project is named "Hunt" in code (`core/config.py`)
+- Database is named "gatto_game" (legacy from original design)
+- README and some docs still reference "Gatto Game"
+- Consider unifying naming in future refactor

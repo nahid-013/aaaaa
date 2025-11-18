@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Home, ShoppingBag, Package, Swords, Settings } from 'lucide-react'
 import useGameStore from '../store/gameStore'
 import './Navigation.css'
 
@@ -15,28 +16,26 @@ const Navigation = () => {
     return null
   }
 
+  const navItems = [
+    { to: '/', icon: Home, label: t('navigation.home') },
+    { to: '/shop', icon: ShoppingBag, label: t('navigation.shop') },
+    { to: '/inventory', icon: Package, label: t('navigation.inventory') },
+    { to: '/battle', icon: Swords, label: t('navigation.battle') },
+    { to: '/settings', icon: Settings, label: t('navigation.settings') },
+  ]
+
   return (
     <nav className="navigation">
-      <NavLink to="/" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
-        <span className="nav-icon">🏠</span>
-        <span className="nav-label">{t('navigation.home')}</span>
-      </NavLink>
-      <NavLink to="/pets" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
-        <span className="nav-icon">🐱</span>
-        <span className="nav-label">{t('navigation.pets')}</span>
-      </NavLink>
-      <NavLink to="/battle" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
-        <span className="nav-icon">⚔️</span>
-        <span className="nav-label">{t('navigation.battle')}</span>
-      </NavLink>
-      <NavLink to="/breeding" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
-        <span className="nav-icon">🧬</span>
-        <span className="nav-label">{t('navigation.breed')}</span>
-      </NavLink>
-      <NavLink to="/settings" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
-        <span className="nav-icon">⚙️</span>
-        <span className="nav-label">{t('navigation.settings')}</span>
-      </NavLink>
+      {navItems.map(({ to, icon: Icon, label }) => (
+        <NavLink
+          key={to}
+          to={to}
+          className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}
+        >
+          <Icon className="nav-icon" size={20} strokeWidth={2} />
+          <span className="nav-label">{label}</span>
+        </NavLink>
+      ))}
     </nav>
   )
 }

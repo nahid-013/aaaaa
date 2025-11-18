@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Plus, Users, X } from 'lucide-react'
 import useGameStore from '../store/gameStore'
 import { petAPI } from '../services/api'
 import { hapticFeedback } from '../utils/telegram'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import Badge from '../components/ui/Badge'
+import StatBar from '../components/ui/StatBar'
 
 // Element to Species ID mapping
 const ELEMENT_TO_SPECIES = {
@@ -17,24 +23,58 @@ const PET_TYPES = ['Fire', 'Water', 'Earth', 'Air', 'Ether']
 
 const Pets = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { user, pets, setPets, showNotification } = useGameStore()
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [newPetName, setNewPetName] = useState('')
   const [newPetType, setNewPetType] = useState('Fire')
   const [loading, setLoading] = useState(false)
+  const [loadingPets, setLoadingPets] = useState(false)
+
+  // Ensure pets is always an array
+  const petsList = Array.isArray(pets) ? pets : []
 
   useEffect(() => {
-    if (user) {
-      loadPets()
+    if (!user || loadingPets) return
+
+    const abortController = new AbortController()
+
+    const loadPets = async () => {
+      try {
+        setLoadingPets(true)
+        const response = await petAPI.getUserPets(user.id)
+        if (!abortController.signal.aborted) {
+          setPets(response.data)
+        }
+      } catch (error) {
+        if (!abortController.signal.aborted) {
+          console.error('Failed to load pets:', error)
+        }
+      } finally {
+        if (!abortController.signal.aborted) {
+          setLoadingPets(false)
+        }
+      }
     }
-  }, [user])
+
+    loadPets()
+
+    return () => {
+      abortController.abort()
+    }
+  }, [user?.id])
 
   const loadPets = async () => {
+    if (loadingPets) return
+
     try {
+      setLoadingPets(true)
       const response = await petAPI.getUserPets(user.id)
       setPets(response.data)
     } catch (error) {
       console.error('Failed to load pets:', error)
+    } finally {
+      setLoadingPets(false)
     }
   }
 
@@ -70,52 +110,51 @@ const Pets = () => {
     navigate(`/pets/${pet.id}`)
   }
 
+  const elementIcons = {
+    fire: '🔥',
+    water: '💧',
+    earth: '🌍',
+    air: '💨',
+    ether: '✨'
+  }
+
   return (
     <div className="page">
-      <div className="page-header">
-        <h1 className="page-title">My Pets</h1>
-        <p className="page-subtitle">{pets.length} pet{pets.length !== 1 ? 's' : ''}</p>
+      <div className="page-header mb-6">
+        <h1 className="page-title text-2xl font-bold flex items-center gap-2">
+          <Users size={28} className="text-primary" />
+          {t('pets.title')}
+        </h1>
+        <p className="page-subtitle text-muted">
+          {petsList.length} {petsList.length !== 1 ? t('pets.pets') : t('pets.pet')}
+        </p>
       </div>
 
       {!showCreateForm && user?.is_admin && (
-        <button
-          className="action-button"
+        <Button
           onClick={() => setShowCreateForm(true)}
-          style={{ marginBottom: '20px' }}
+          className="w-full mb-4 flex items-center justify-center gap-2"
         >
-          + Create New Pet
-        </button>
+          <Plus size={20} />
+          {t('pets.createPet')}
+        </Button>
       )}
 
       {showCreateForm && (
-        <div className="card" style={{ marginBottom: '20px' }}>
-          <h3 style={{ marginBottom: '16px' }}>Create New Pet</h3>
-          <form onSubmit={handleCreatePet}>
+        <Card className="mb-4">
+          <h3 className="font-bold mb-4">{t('pets.createNewPet')}</h3>
+          <form onSubmit={handleCreatePet} className="space-y-4">
             <input
               type="text"
-              placeholder="Pet name"
+              placeholder={t('pets.petNamePlaceholder')}
               value={newPetName}
               onChange={(e) => setNewPetName(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.1)',
-                marginBottom: '12px',
-                fontSize: '16px'
-              }}
+              className="w-full px-4 py-3 border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <select
               value={newPetType}
               onChange={(e) => setNewPetType(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.1)',
-                marginBottom: '16px',
-                fontSize: '16px'
-              }}
+              className="w-full px-4 py-3 border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {PET_TYPES.map(type => (
                 <option key={type} value={type}>
@@ -123,73 +162,81 @@ const Pets = () => {
                 </option>
               ))}
             </select>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button
+            <div className="flex gap-3">
+              <Button
                 type="submit"
-                className="action-button"
                 disabled={loading}
-                style={{ flex: 1 }}
+                className="flex-1"
               >
-                {loading ? 'Creating...' : 'Create Pet'}
-              </button>
-              <button
+                {loading ? t('pets.creating') : t('pets.createPet')}
+              </Button>
+              <Button
                 type="button"
-                className="action-button secondary-button"
-                onClick={() => setShowCreateForm(false)}
-                style={{ flex: 1 }}
+                variant="secondary"
+                onClick={() => {
+                  setShowCreateForm(false)
+                  setNewPetName('')
+                }}
+                className="flex-1 flex items-center justify-center gap-2"
               >
-                Cancel
-              </button>
+                <X size={16} />
+                {t('common.cancel')}
+              </Button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
-      {pets.length === 0 ? (
-        <div className="empty-state">
-          <div className="empty-state-icon">🐱</div>
-          <p className="empty-state-text">You don't have any pets yet</p>
+      {petsList.length === 0 ? (
+        <div className="text-center py-10">
+          <div className="text-6xl mb-4">🐱</div>
+          <p className="text-muted">{t('pets.noPets')}</p>
         </div>
       ) : (
-        <div>
-          {pets.map(pet => (
-            <div
+        <div className="space-y-3">
+          {petsList.map(pet => (
+            <Card
               key={pet.id}
-              className="pet-card"
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 active:scale-[0.98]"
               onClick={() => handlePetClick(pet)}
             >
-              <div className="pet-header">
-                <div className="pet-name">{pet.name}</div>
-                <span className={`pet-rarity rarity-${pet.rarity}`}>
-                  {pet.rarity}
-                </span>
-              </div>
-              <div className="pet-type">
-                {pet.pet_type.charAt(0).toUpperCase() + pet.pet_type.slice(1)} • Level {pet.level} • Gen {pet.generation}
-              </div>
-              <div className="pet-stats">
-                <div className="stat-row">
-                  <span className="stat-name">Health</span>
-                  <div style={{ flex: 1, margin: '0 12px' }}>
-                    <div className="stat-bar">
-                      <div
-                        className="stat-bar-fill health-bar"
-                        style={{ width: `${pet.health}%` }}
-                      ></div>
-                    </div>
+              <div className="flex justify-between items-start mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="text-3xl">
+                    {elementIcons[pet.pet_type] || '🐾'}
                   </div>
-                  <span className="stat-value-small">{Math.round(pet.health)}%</span>
+                  <div>
+                    <h3 className="font-bold text-lg">{pet.name}</h3>
+                    <p className="text-sm text-muted">
+                      {pet.pet_type.charAt(0).toUpperCase() + pet.pet_type.slice(1)} • Level {pet.level} • Gen {pet.generation}
+                    </p>
+                  </div>
                 </div>
-                <div className="stat-row">
-                  <span className="stat-name">Power</span>
-                  <span className="stat-value-small">{pet.power_level}</span>
-                </div>
-                <div className="stat-row">
-                  <span className="stat-name">Battles</span>
-                  <span className="stat-value-small">{pet.wins}W / {pet.losses}L</span>
+                <Badge variant={pet.rarity.toLowerCase()}>
+                  {pet.rarity}
+                </Badge>
+              </div>
+
+              <div className="space-y-3">
+                <StatBar
+                  value={pet.health}
+                  max={100}
+                  color="red"
+                  label={t('petDetail.health')}
+                  icon="❤️"
+                />
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t text-sm">
+                  <div>
+                    <span className="text-muted">{t('petDetail.powerLevel')}:</span>
+                    <span className="font-bold ml-1">{pet.power_level}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted">{t('petDetail.battles')}:</span>
+                    <span className="font-bold ml-1">{pet.wins}W / {pet.losses}L</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

@@ -122,3 +122,18 @@ class GiveCaseToUserResponse(BaseModel):
     success: bool
     message: str
     user_cases_given: int
+
+
+# Purchase schemas
+class PurchaseCaseRequest(BaseModel):
+    user_id: int
+    case_id: int
+    quantity: int = Field(default=1, ge=1, le=10)
+
+
+class PurchaseCaseResponse(BaseModel):
+    success: bool
+    message: str
+    cases_purchased: int
+    coins_spent: int
+    new_balance: int

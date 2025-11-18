@@ -111,4 +111,21 @@ export const adminAPI = {
     api.get(`/admin/users/${userId}/pets?admin_user_id=${adminUserId}`)
 }
 
+// Case API
+export const caseAPI = {
+  getAllCases: (activeOnly = true) => api.get(`/cases/?active_only=${activeOnly}`),
+  getCaseById: (caseId) => api.get(`/cases/${caseId}`),
+  getUserCases: (userId, includeOpened = false) =>
+    api.get(`/cases/user/${userId}/cases?include_opened=${includeOpened}`),
+  getReadyCases: (userId) => api.get(`/cases/user/${userId}/cases/ready`),
+  startUnlocking: (userId, userCaseId) =>
+    api.post(`/cases/user/${userId}/unlock/start`, { user_case_id: userCaseId }),
+  openCase: (userId, userCaseId) =>
+    api.post(`/cases/user/${userId}/open`, { user_case_id: userCaseId }),
+  speedUpCase: (userId, userCaseId) =>
+    api.post(`/cases/user/${userId}/speedup`, { user_case_id: userCaseId }),
+  purchaseCase: (userId, caseId, quantity = 1) =>
+    api.post(`/cases/purchase`, { user_id: userId, case_id: caseId, quantity })
+}
+
 export default api

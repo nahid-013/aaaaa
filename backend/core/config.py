@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     PUBLIC_BASE_URL: str = "http://localhost:8000"
     BACKEND_CORS_ORIGINS: list[str] = Field(
         default_factory=lambda: [
-            "https://plashingly-unobjected-vanetta.ngrok-free.dev"
+            "https://plashingly-unobjected-vanetta.ngrok-free.dev",
             "http://localhost:3000",
             "http://127.0.0.1:3000",
             "http://localhost:5173",

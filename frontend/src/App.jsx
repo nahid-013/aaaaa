@@ -11,6 +11,8 @@ import SoloRun from './pages/SoloRun'
 import Wallet from './pages/Wallet'
 import Admin from './pages/Admin'
 import Settings from './pages/Settings'
+import Shop from './pages/Shop'
+import Inventory from './pages/Inventory'
 import Navigation from './components/Navigation'
 import Loader from './components/Loader'
 import Notification from './components/Notification'
@@ -137,6 +139,8 @@ function App() {
           <Route path="/solo-run" element={<GuardedRoute element={<SoloRun />} />} />
           <Route path="/breeding" element={<GuardedRoute element={<Breeding />} />} />
           <Route path="/rewards" element={<GuardedRoute element={<Rewards />} />} />
+          <Route path="/shop" element={<GuardedRoute element={<Shop />} />} />
+          <Route path="/inventory" element={<GuardedRoute element={<Inventory />} />} />
           <Route path="/wallet" element={<GuardedRoute element={<Wallet />} />} />
           <Route path="/settings" element={<GuardedRoute element={<Settings />} />} />
           <Route path="/admin" element={<GuardedRoute element={<Admin />} />} />

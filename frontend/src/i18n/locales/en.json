@@ -13,7 +13,8 @@
     "coins": "Coins",
     "pets": "Pets",
     "battles": "Battles",
-    "winRate": "Win Rate"
+    "winRate": "Win Rate",
+    "processing": "Processing..."
   },
   "languages": {
     "en": "English",
@@ -28,7 +29,9 @@
     "battle": "Battle",
     "breed": "Breed",
     "rewards": "Rewards",
-    "settings": "Settings"
+    "settings": "Settings",
+    "shop": "Shop",
+    "inventory": "Inventory"
   },
   "home": {
     "welcome": "Welcome, {{name}}!",
@@ -41,7 +44,9 @@
     "myPets": "🐱 My Pets",
     "battleBtn": "⚔️ Battle",
     "claimRewards": "🎁 Claim Rewards",
-    "adminPanel": "⚙️ Admin Panel"
+    "adminPanel": "⚙️ Admin Panel",
+    "giftReady": "Gift Ready",
+    "viewAllPets": "View All Pets"
   },
   "starterSelection": {
     "title": "🐾 Choose Your First Pet!",
@@ -61,6 +66,9 @@
     "noPets": "You don't have any pets yet",
     "getStarted": "Get your first pet to start playing!",
     "createPet": "Create New Pet",
+    "createNewPet": "Create New Pet",
+    "creating": "Creating...",
+    "petNamePlaceholder": "Enter pet name",
     "name": "Name",
     "type": "Type",
     "level": "Level",
@@ -70,7 +78,9 @@
     "powerLevel": "Power Level",
     "battleRecord": "Battle Record",
     "wins": "{{wins}} wins",
-    "losses": "{{losses}} losses"
+    "losses": "{{losses}} losses",
+    "pet": "pet",
+    "pets": "pets"
   },
   "petDetail": {
     "backToPets": "← Back to Pets",
@@ -84,10 +94,20 @@
     "dexterity": "Dexterity",
     "intelligence": "Intelligence",
     "stamina": "Stamina",
-    "battleReady": "Battle Ready",
-    "notReady": "Not Ready for Battle",
+    "battleReady": "Ready for battle!",
+    "notReady": "Not ready for battle (low health, mood, or satiety)",
     "readyDescription": "This pet is healthy and ready to battle!",
-    "notReadyDescription": "Pet needs care before battling"
+    "notReadyDescription": "Pet needs care before battling",
+    "status": "Status",
+    "health": "Health",
+    "mood": "Mood",
+    "satiety": "Satiety",
+    "powerLevel": "Power Level",
+    "battles": "Battles",
+    "notFound": "Pet not found",
+    "fedSuccess": "Pet fed successfully!",
+    "playSuccess": "Had fun playing with your pet!",
+    "healSuccess": "Pet healed successfully!"
   },
   "battle": {
     "title": "Battle Arena",
@@ -126,19 +146,19 @@
     "rule4": "Offspring inherits better stats",
     "rule5": "Higher generation = stronger pet",
     "rule6": "7-day cooldown per pet",
-    "cost": "Cost: {{cost}} coins",
+    "cost": "Cost",
     "yourBalance": "Your balance",
     "breed": "Breed",
     "breeding": "Breeding...",
     "success": "Breeding successful!",
-    "insufficientFunds": "Not enough coins (need 500)",
+    "insufficientFunds": "Not enough coins",
     "selectBothParents": "Select exactly 2 pets",
     "mustBeLevel10": "Pet must be level 10+ to breed",
     "activeBreedings": "Active Breedings",
     "noBreedings": "No active breedings",
     "completeBreeding": "Complete Breeding",
     "completing": "Completing...",
-    "breedingStarted": "Breeding started! Check back in 24 hours",
+    "breedingStarted": "Breeding started! Both parents will be consumed and offspring will be ready in 24 hours",
     "breedingFailed": "Breeding failed",
     "notReadyYet": "Not ready yet",
     "status": "Status",
@@ -153,7 +173,19 @@
     "noPetsAvailable": "No pets available for breeding. Pets must be level 10+ and not on cooldown.",
     "availablePets": "Available Pets",
     "startBreeding": "🧬 Start Breeding (500 coins)",
-    "starting": "Starting..."
+    "starting": "Starting...",
+    "breedingUnavailable": "Breeding Unavailable (Level 10 Required)",
+    "selectPartner": "Select Breeding Partner",
+    "noCompatiblePartners": "No compatible partners found",
+    "requirementsNotMet": "Pets must be same species, element, generation, and level 10+",
+    "selectPartnerPrompt": "Choose a partner",
+    "available": "available",
+    "warning": "Warning",
+    "bothParentsDeleted": "Both parents will be permanently deleted",
+    "result": "Result",
+    "generation": "Generation",
+    "offspring": "offspring",
+    "confirmBreed": "Confirm Breed"
   },
   "rewards": {
     "title": "Daily Rewards",
@@ -210,7 +242,13 @@
     "totalPets": "Total Pets",
     "totalBattles": "Total Battles",
     "totalWins": "Total Wins",
-    "rating": "Rating"
+    "rating": "Rating",
+    "sound": "Sound",
+    "backgroundMusic": "Background Music",
+    "on": "ON",
+    "off": "OFF",
+    "community": "Community",
+    "joinTelegramChannel": "Join Telegram Channel"
   },
   "admin": {
     "title": "Admin Panel",
@@ -241,5 +279,60 @@
     "epic": "Epic",
     "legendary": "Legendary",
     "mythical": "Mythical"
+  },
+  "shop": {
+    "title": "Shop",
+    "subtitle": "Purchase cases and boosts",
+    "info": "Shop Information",
+    "rule1": "Cases contain random pets based on rarity",
+    "rule2": "Cases need time to unlock before opening",
+    "rule3": "Higher rarity cases have better rewards",
+    "cases": "Cases",
+    "noCasesAvailable": "No cases available",
+    "buy": "Buy",
+    "purchasing": "Purchasing...",
+    "notEnoughCoins": "Not enough coins",
+    "purchaseFailed": "Purchase failed",
+    "failedToLoad": "Failed to load shop items",
+    "dropRates": "Drop Rates",
+    "unlockTime": "Unlock Time",
+    "boosts": {
+      "title": "Boosts",
+      "info": "Boost Information",
+      "infoDesc": "Boosts provide temporary advantages in battles and farming",
+      "speedBoost": "Speed Boost",
+      "speedBoostDesc": "Temporarily increases your pet's speed",
+      "strengthBoost": "Strength Boost",
+      "strengthBoostDesc": "Temporarily increases your pet's strength",
+      "xpBoost": "XP Boost",
+      "xpBoostDesc": "Double XP gain from all activities",
+      "coinBoost": "Coin Boost",
+      "coinBoostDesc": "Double coin rewards from all activities",
+      "effect": "Effect",
+      "duration": "Duration",
+      "comingSoon": "Boost system coming soon!"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "subtitle": "Your cases and boosts",
+    "cases": "Cases",
+    "boosts": "Boosts",
+    "noCases": "No cases in your inventory",
+    "noBoosts": "No boosts in your inventory",
+    "buyBoostsInShop": "Purchase boosts in the shop",
+    "received": "Received",
+    "locked": "Locked",
+    "unlocking": "Unlocking",
+    "readyToOpen": "Ready",
+    "opened": "Opened",
+    "receivedPet": "Received a new pet!",
+    "startUnlock": "Start Unlock",
+    "openNow": "Open Now",
+    "failedToLoad": "Failed to load inventory",
+    "unlockStarted": "Unlock started!",
+    "unlockFailed": "Failed to start unlock",
+    "openFailed": "Failed to open case",
+    "ready": "Ready"
   }
 }

@@ -21,7 +21,9 @@ from schemas.case import (
     SpeedUpCaseRequest,
     SpeedUpCaseResponse,
     GiveCaseToUserRequest,
-    GiveCaseToUserResponse
+    GiveCaseToUserResponse,
+    PurchaseCaseRequest,
+    PurchaseCaseResponse
 )
 from game_engine.case_opening_engine import CaseOpeningEngine
 import logging
@@ -499,4 +501,71 @@ async def speed_up_case(
         success=True,
         message=f"Successfully sped up case opening for {speedup_cost} premium currency!",
         premium_spent=speedup_cost
+    )
+
+
+@router.post("/purchase", response_model=PurchaseCaseResponse)
+async def purchase_case(
+    request: PurchaseCaseRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Purchase cases with coins
+    """
+    # Get the user
+    user = await user_repo.get_user_by_id(db, request.user_id)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
+    # Get the case
+    case = await case_repo.get_case_by_id(db, request.case_id)
+    if not case:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Case not found"
+        )
+
+    if not case.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This case is not available for purchase"
+        )
+
+    # Calculate total cost
+    total_cost = case.price_coins * request.quantity
+
+    # Check if user has enough coins
+    if user.coins < total_cost:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Not enough coins. Need {total_cost}, have {user.coins}"
+        )
+
+    # Deduct coins
+    user.spend_coins(total_cost)
+
+    # Give cases to user
+    for _ in range(request.quantity):
+        await case_repo.give_case_to_user(
+            db,
+            user_id=request.user_id,
+            case_id=request.case_id,
+            instant_unlock=False
+        )
+
+    await db.commit()
+
+    logger.info(
+        f"User {user.id} purchased {request.quantity}x {case.name} for {total_cost} coins"
+    )
+
+    return PurchaseCaseResponse(
+        success=True,
+        message=f"Successfully purchased {request.quantity}x {case.name}!",
+        cases_purchased=request.quantity,
+        coins_spent=total_cost,
+        new_balance=user.coins
     )
