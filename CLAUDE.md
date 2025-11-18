@@ -7,11 +7,49 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 "Hunt" - A Telegram Mini App NFT-based pet collection and battling game built with FastAPI (backend) and React (frontend). Players collect, breed, battle, and farm with virtual pets that can be converted to NFTs on the TON blockchain. The game features elements (Water, Fire, Air, Earth, Ether), rarity tiers (Common to Mythic), and multiple game loops including PvE quests, PvP tournaments, breeding mechanics, and passive farming.
 
 **Documentation**:
-- `DOCS_RU.md` - Original Russian game design document (archived, describes simplified 2-element version)
+- `DOCKER.md` - **🐋 DOCKER SETUP** - Run entire project with one command
+- `QUICK_START.md` - **START HERE** - Simple guide for localhost and ngrok modes
+- `SETUP_TON_WALLET.md` - Detailed TON Wallet configuration and troubleshooting
+- `CONFIGURATION_DONE.md` - Summary of configuration setup
 - `README.md` - Project overview and quick start guide
+- `DOCS_RU.md` - Original Russian game design document (archived)
 - `structure.txt` - Project directory structure
 
-## Development Commands
+## 🐋 Docker Setup (Recommended)
+
+**Easiest way to run the project on any computer:**
+
+```bash
+# 1. Copy environment file
+cp .env.docker .env
+
+# 2. Edit .env and set your TELEGRAM_BOT_TOKEN
+
+# 3. Start everything with one command
+./docker-start.sh           # macOS/Linux
+docker-start.bat            # Windows
+
+# Or directly:
+docker-compose up -d
+
+# Open:
+# - Frontend: http://localhost:3000
+# - Backend:  http://localhost:8000
+# - API Docs: http://localhost:8000/api/v1/docs
+```
+
+**What's included:**
+- ✅ PostgreSQL database
+- ✅ Redis cache
+- ✅ Backend (FastAPI)
+- ✅ Frontend (React + Vite)
+- ✅ Automatic migrations
+- ✅ Database seeding
+- ✅ Hot reload for development
+
+See `DOCKER.md` for detailed instructions.
+
+## Development Commands (Without Docker)
 
 ### Backend (FastAPI + PostgreSQL)
 
@@ -81,30 +119,35 @@ source venv/bin/activate                # On macOS/Linux
 pip install -r requirements.txt
 ```
 
-### Development with ngrok (for Telegram Mini App testing)
+### Two Development Modes
 
-**IMPORTANT**: You need TWO separate ngrok tunnels running simultaneously!
+**Mode 1: Localhost (Default)**
+- Use for regular development WITHOUT TON Wallet
+- No ngrok required
+- `.env` files pre-configured for localhost
+- Just run: `python main.py` and `npm run dev`
 
+**Mode 2: Ngrok (For TON Wallet)**
+- Required for TON Wallet connection (HTTPS needed)
+- Run TWO ngrok tunnels: `ngrok http 8000` and `ngrok http 3000`
+- Update `.env` files: comment localhost URLs, uncomment ngrok URLs
+- Insert your actual ngrok HTTPS URLs
+- Restart both servers
+- Open app via frontend ngrok URL
+
+**Quick Configuration Check**:
 ```bash
-# Terminal 1: Backend ngrok (for API calls)
-ngrok http 8000
-# Copy the HTTPS URL (e.g., https://abc123-backend.ngrok-free.app)
-
-# Terminal 2: Frontend ngrok (for Telegram Mini App UI)
-ngrok http 3000
-# Copy the HTTPS URL (e.g., https://xyz789-frontend.ngrok-free.app)
-
-# Update backend/.env
-# TELEGRAM_MINI_APP_URL=https://xyz789-frontend.ngrok-free.app (FRONTEND URL!)
-
-# Update frontend/.env
-# VITE_API_BASE=https://abc123-backend.ngrok-free.app/api/v1 (BACKEND URL!)
-# VITE_MANIFEST_URL=https://abc123-backend.ngrok-free.app/tonconnect-manifest.json
-
-# Restart both servers after updating .env files
+./check_ton_config.sh  # Shows current mode and configuration
 ```
 
-**Common Mistake**: Setting `TELEGRAM_MINI_APP_URL` to backend URL causes Telegram to show raw JSON instead of the game UI!
+**Switching Modes**:
+In both `backend/.env` and `frontend/.env`:
+- Comment out one set of URLs (localhost or ngrok)
+- Uncomment the other set
+- Insert actual ngrok URLs if using ngrok mode
+- Restart servers
+
+See `QUICK_START.md` for detailed instructions.
 
 ## Architecture
 
@@ -203,29 +246,46 @@ All API endpoints are prefixed with `/api/v1/`:
 ## Configuration
 
 **Backend Environment Variables** (`.env` in backend/):
-- `DATABASE_URL` - PostgreSQL connection string (format: `postgresql+asyncpg://user:password@localhost/gatto_game`)
-  - **Note**: Database name is `gatto_game` but project name is "Hunt" (legacy naming)
-- `SECRET_KEY` - JWT secret for authentication
-- `ALGORITHM` - JWT algorithm (default: HS256)
-- `ACCESS_TOKEN_EXPIRE_MINUTES` - JWT token expiration (default: 30)
-- `TELEGRAM_BOT_TOKEN` - Telegram bot token from @BotFather
-- `TELEGRAM_MINI_APP_URL` - URL to Mini App (ngrok or production)
-- `TON_API_KEY` - TON blockchain API key
-- `TON_WALLET_ADDRESS` - Game's TON wallet address
-- `TON_NFT_COLLECTION_ADDRESS` - Optional NFT collection address
-- `REDIS_URL` - Redis connection for caching (optional, default: redis://localhost:6379)
-- `PUBLIC_BASE_URL` - Public base URL for the backend (default: http://localhost:8000)
-- `FRONTEND_BASE_URL` - Frontend URL (default: http://localhost:3000)
-- `BACKEND_CORS_ORIGINS` - Comma-separated list of allowed CORS origins
-- `ENVIRONMENT` - Environment mode (development/production)
 
-See `backend/.env.example` for complete template.
+Two mode configuration (comment/uncomment as needed):
+
+**Localhost Mode (Default):**
+```bash
+PUBLIC_BASE_URL=http://localhost:8000
+FRONTEND_BASE_URL=http://localhost:3000
+TELEGRAM_MINI_APP_URL=http://localhost:3000
+```
+
+**Ngrok Mode (For TON Wallet):**
+```bash
+PUBLIC_BASE_URL=https://your-backend.ngrok-free.app
+FRONTEND_BASE_URL=https://your-frontend.ngrok-free.app
+TELEGRAM_MINI_APP_URL=https://your-frontend.ngrok-free.app
+```
+
+Other important variables:
+- `DATABASE_URL` - PostgreSQL: `postgresql+asyncpg://user:password@localhost/gatto_game`
+  - **Note**: Database name is `gatto_game` but project name is "Hunt" (legacy naming)
+- `TELEGRAM_BOT_TOKEN` - From @BotFather
+- `TON_API_KEY`, `TON_WALLET_ADDRESS` - TON blockchain integration
+- `ENVIRONMENT` - `development` or `production`
 
 **Frontend Environment Variables** (`.env` in frontend/):
-- `VITE_API_BASE` - Backend API URL (e.g., `http://localhost:8000/api/v1` or ngrok URL)
-- `VITE_BOT_USERNAME` - Telegram bot username for deep linking
 
-Frontend uses Vite's proxy configuration in `vite.config.js` for local development.
+**Localhost Mode (Default):**
+```bash
+VITE_API_BASE=http://localhost:8000/api/v1
+VITE_MANIFEST_URL=http://localhost:8000/tonconnect-manifest.json
+```
+
+**Ngrok Mode (For TON Wallet):**
+```bash
+VITE_API_BASE=https://your-backend.ngrok-free.app/api/v1
+VITE_MANIFEST_URL=https://your-backend.ngrok-free.app/tonconnect-manifest.json
+```
+
+**Configuration Files**:
+Both `.env` files have inline comments explaining each mode. The backend shows startup warnings if localhost is used (TON Wallet requires HTTPS).
 
 ## Key Game Mechanics
 
@@ -292,10 +352,43 @@ Frontend uses Vite's proxy configuration in `vite.config.js` for local developme
 - Check preconditions (energy, cooldowns, ownership) before operations
 
 **CORS Configuration**:
-- CORS origins should use `settings.BACKEND_CORS_ORIGINS` from config
-- Currently `main.py` has hardcoded origins - should be updated to use config settings
-- For ngrok testing, add your ngrok URL to `BACKEND_CORS_ORIGINS` in .env
-- Environment variable format: `BACKEND_CORS_ORIGINS=http://localhost:3000,https://your-ngrok-url.ngrok-free.app`
+- CORS in `main.py` automatically includes localhost and configured frontend URLs
+- Development mode allows all ngrok domains via regex: `r"https://.*\.ngrok-free\.app|https://.*\.ngrok\.io"`
+- Backend shows startup warnings if using localhost (TON Wallet won't work)
+- Manifest endpoint (`/tonconnect-manifest.json`) includes explicit CORS headers with `Access-Control-Allow-Origin: *`
+
+**React useEffect Patterns** (IMPORTANT - prevents infinite loops):
+When fetching data in useEffect:
+- Always use AbortController to cancel requests on unmount
+- Add loading state guard to prevent concurrent requests
+- Use `user?.id` instead of `user` in dependencies to avoid re-renders
+- Example pattern:
+```javascript
+const [loading, setLoading] = useState(false)
+
+useEffect(() => {
+  if (!user || loading) return
+
+  const abortController = new AbortController()
+
+  const loadData = async () => {
+    try {
+      setLoading(true)
+      const response = await api.getData(user.id)
+      if (!abortController.signal.aborted) {
+        setData(response.data)
+      }
+    } finally {
+      if (!abortController.signal.aborted) {
+        setLoading(false)
+      }
+    }
+  }
+
+  loadData()
+  return () => abortController.abort()
+}, [user?.id])
+```
 
 ## Development Workflow
 
@@ -373,11 +466,21 @@ curl http://localhost:8000/
 - For ngrok, add your ngrok URL to allowed origins in main.py
 - Clear browser cache and cookies
 
-**Hardcoded ngrok URLs** (cleanup required):
-If you encounter connection issues, check for old ngrok URLs in:
-- `frontend/vite.config.js` - Look in `allowedHosts` array (line 9-11)
-- `backend/core/config.py` - Look in `BACKEND_CORS_ORIGINS` default (line 35-42)
-These should be removed or replaced with your current ngrok URL. Better practice: use environment variables instead of hardcoding.
+**TON Wallet Connection Issues**:
+TON Connect requires HTTPS - localhost will NOT work. If getting "Manifest Error":
+1. Verify you're using ngrok mode (check with `./check_ton_config.sh`)
+2. Ensure both ngrok tunnels are running
+3. Verify `.env` files have HTTPS URLs (not localhost)
+4. Check manifest is accessible: `curl https://your-backend.ngrok-free.app/tonconnect-manifest.json`
+5. Restart servers after changing `.env` files
+6. Open app via ngrok frontend URL (not localhost)
+
+**Infinite API Request Loops**:
+If you see `ERR_INSUFFICIENT_RESOURCES` or thousands of API calls:
+- Check useEffect hooks for missing AbortController
+- Ensure loading guards prevent concurrent requests
+- Use `user?.id` not `user` in dependency arrays
+- See "React useEffect Patterns" in Important Patterns section
 
 **Database Reset** (careful - deletes all data):
 ```bash

@@ -26,18 +26,13 @@ def _build_public_url(path: str = "") -> str:
 origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "http://localhost:5173",  # Vite default dev port
+    "http://127.0.0.1:5173",
 ]
 
 # Add ngrok/production frontend URL if configured
 if settings.FRONTEND_BASE_URL and settings.FRONTEND_BASE_URL not in origins:
     origins.append(settings.FRONTEND_BASE_URL)
-
-# For development: accept all ngrok.io and ngrok-free.app domains
-if settings.ENVIRONMENT == "development":
-    origins.extend([
-        "https://*.ngrok-free.app",
-        "https://*.ngrok.io",
-    ])
 
 app.add_middleware(
     CORSMiddleware,
@@ -82,18 +77,25 @@ async def tonconnect_manifest_options():
 @app.get("/tonconnect-manifest.json")
 async def tonconnect_manifest():
     """Serve TON Connect manifest for wallet integration with proper CORS headers"""
+    frontend_url = settings.FRONTEND_BASE_URL or _build_public_url()
+
     manifest = {
-        "url": settings.FRONTEND_BASE_URL or _build_public_url(),
+        "url": frontend_url,
         "name": "Hunt Game",
         "iconUrl": "https://ton.org/download/ton_symbol.png",
-        "termsOfUseUrl": settings.FRONTEND_BASE_URL or _build_public_url(),
-        "privacyPolicyUrl": settings.FRONTEND_BASE_URL or _build_public_url(),
+        "termsOfUseUrl": frontend_url,
+        "privacyPolicyUrl": frontend_url,
     }
 
-    print(f"📋 Serving TON Connect manifest:")
-    print(f"   URL: {manifest['url']}")
-    print(f"   PUBLIC_BASE_URL: {settings.PUBLIC_BASE_URL}")
-    print(f"   FRONTEND_BASE_URL: {settings.FRONTEND_BASE_URL}")
+    # Warn if using localhost
+    is_localhost = "localhost" in frontend_url or "127.0.0.1" in frontend_url
+    if is_localhost:
+        print(f"\n⚠️  Manifest requested with localhost URL!")
+        print(f"   URL: {frontend_url}")
+        print(f"   TON Wallets cannot connect to localhost")
+        print(f"   Use ngrok for TON Wallet testing\n")
+    else:
+        print(f"✅ Manifest served: {frontend_url}")
 
     # Return with explicit CORS headers for TON Connect
     return JSONResponse(
@@ -109,7 +111,30 @@ async def tonconnect_manifest():
 @app.on_event("startup")
 async def on_startup():
     asyncio.create_task(start_bot())
-    print("🚀 FastAPI сервер и Telegram бот запущены!")
+    print("\n" + "="*60)
+    print("🚀 Hunt Game Server Started!")
+    print("="*60)
+    print(f"📡 Backend:  {settings.PUBLIC_BASE_URL}")
+    print(f"🌐 Frontend: {settings.FRONTEND_BASE_URL}")
+    print(f"📱 Mini App: {settings.TELEGRAM_MINI_APP_URL}")
+    print(f"📋 Manifest: {settings.PUBLIC_BASE_URL}/tonconnect-manifest.json")
+    print("="*60)
+
+    # Check if using localhost (TON Wallet won't work)
+    if "localhost" in settings.PUBLIC_BASE_URL or "127.0.0.1" in settings.PUBLIC_BASE_URL:
+        print("\n⚠️  WARNING: Using localhost URLs")
+        print("   TON Wallet connection will NOT work with localhost!")
+        print("   To use TON Wallet:")
+        print("   1. Run: ngrok http 8000")
+        print("   2. Update backend/.env with ngrok URLs")
+        print("   3. Update frontend/.env with ngrok URLs")
+        print("   4. Restart both servers")
+        print("   See SETUP_TON_WALLET.md for details\n")
+    else:
+        print("\n✅ Using public URLs - TON Wallet should work!")
+        print(f"   Make sure to open frontend at: {settings.FRONTEND_BASE_URL}\n")
+
+    print("="*60 + "\n")
 
 
 if __name__ == "__main__":
