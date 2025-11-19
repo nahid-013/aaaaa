@@ -303,7 +303,7 @@ const GamePetSelectionModal = ({ pets, onClose, onSelect }) => {
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white"><X size={20}/></button>
         <h2 className="text-2xl font-black text-white mb-6 text-center uppercase tracking-widest">Выбери бойца</h2>
         <div className="grid grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto custom-scrollbar">
-          {pets.filter(p => p.isActive).map(pet => (
+          {pets.filter(p => p.is_active).map(pet => (
             <ActivePetCard key={pet.id} pet={pet} onClick={onSelect} />
           ))}
         </div>
@@ -624,7 +624,7 @@ const DailyTasksModal = ({ tasks, progress, onClaim, onClose }) => {
 const HomeScreen = ({ user, pets, onUnequip, onUpdatePet, showToast, refreshUser }) => {
   const [selectedPet, setSelectedPet] = useState(null);
 
-  const activePets = pets.filter(p => p.isActive);
+  const activePets = pets.filter(p => p.is_active);
 
   const slots = [
     { id: 1, element: 'Earth' },
@@ -798,7 +798,7 @@ const InventoryScreen = ({ pets, slots, onEquip, onUpdatePet, showToast }) => {
   const [activeTab, setActiveTab] = useState('pets');
   const [selectedPet, setSelectedPet] = useState(null);
 
-  const inventoryPets = pets.filter(p => !p.isActive);
+  const inventoryPets = pets.filter(p => !p.is_active);
 
   const INVENTORY_DATA = [
     { id: 1, type: 'case', name: 'Кейс Земли', rarity: 'Common', count: 2, icon: '🎁', desc: 'Обычный', color: 'from-emerald-800 to-emerald-950', labelColor: 'bg-emerald-600', elementId: 'Earth' },
@@ -1213,28 +1213,25 @@ export default function HuntApp() {
     }
   };
 
-  const handleEquipPet = async (petToEquip) => {
-    try {
-      await petAPI.update(petToEquip.id, { isActive: true });
+  const handleEquipPet = (petToEquip) => {
+    // Локальное управление активными питомцами без сохранения в БД
+    const elementName = petToEquip.element?.name || 'Earth';
+    const activePetsOfSameElement = pets.filter(p => p.is_active && p.element?.name === elementName);
+
+    // Проверяем есть ли свободный слот (максимум 3 слота одного элемента)
+    if (activePetsOfSameElement.length < 3) {
+      setPets(prev => prev.map(p => p.id === petToEquip.id ? { ...p, is_active: true } : p));
       showToast(`${petToEquip.name} добавлен в отряд!`);
-      await refreshPets();
-    } catch (error) {
-      console.error('Failed to equip pet:', error);
-      showToast('Ошибка добавления питомца', 'error');
+    } else {
+      showToast(`Нет свободного слота стихии ${ELEMENTS[elementName]?.name || elementName}!`, 'error');
     }
   };
 
-  const handleUnequipPet = async (petToUnequip) => {
-    try {
-      await petAPI.update(petToUnequip.id, { isActive: false });
-      showToast(`${petToUnequip.name} убран в инвентарь.`);
-      if (selectedGamePetId === petToUnequip.id) {
-        setSelectedGamePetId(null);
-      }
-      await refreshPets();
-    } catch (error) {
-      console.error('Failed to unequip pet:', error);
-      showToast('Ошибка удаления питомца', 'error');
+  const handleUnequipPet = (petToUnequip) => {
+    setPets(prev => prev.map(p => p.id === petToUnequip.id ? { ...p, is_active: false } : p));
+    showToast(`${petToUnequip.name} убран в инвентарь.`);
+    if (selectedGamePetId === petToUnequip.id) {
+      setSelectedGamePetId(null);
     }
   };
 
@@ -1258,7 +1255,7 @@ export default function HuntApp() {
   };
 
   const handleBattleStartClick = () => {
-    const activeGamePet = pets.find(p => p.id === selectedGamePetId && p.isActive);
+    const activeGamePet = pets.find(p => p.id === selectedGamePetId && p.is_active);
     if (activeGamePet) {
       setSelectionMode('sprint');
       setGameActive(true);
@@ -1269,7 +1266,7 @@ export default function HuntApp() {
   };
 
   const handlePvPStartClick = () => {
-    const activeGamePet = pets.find(p => p.id === selectedGamePetId && p.isActive);
+    const activeGamePet = pets.find(p => p.id === selectedGamePetId && p.is_active);
     if (activeGamePet) {
       setSelectionMode('pvp');
       setPvpActive(true);
