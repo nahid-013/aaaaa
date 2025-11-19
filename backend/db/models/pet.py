@@ -75,6 +75,9 @@ class Pet(Base):
     is_nft = Column(Boolean, default=False, nullable=False, index=True)
     nft_address = Column(String, nullable=True)
 
+    # Active status (for squad management)
+    is_active = Column(Boolean, default=False, nullable=False, index=True)
+
     # Total farm earnings
     total_farm_earnings = Column(BigInteger, default=0, nullable=False)
 

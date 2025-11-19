@@ -62,6 +62,9 @@ async def update_pet(
     if pet_update.name:
         pet.name = pet_update.name
 
+    if pet_update.is_active is not None:
+        pet.is_active = pet_update.is_active
+
     await db.flush()
     await db.refresh(pet)
     return pet

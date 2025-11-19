@@ -19,6 +19,7 @@ class PetCreate(PetBase):
 class PetUpdate(BaseModel):
     """Схема обновления питомца"""
     name: Optional[str] = Field(None, min_length=1, max_length=50)
+    is_active: Optional[bool] = None
 
 
 class PetCareAction(BaseModel):
@@ -82,6 +83,9 @@ class PetResponse(BaseModel):
     # NFT
     is_nft: bool
     nft_id: Optional[int] = None
+
+    # Active status
+    is_active: bool = False
 
     # Farm
     total_farm_earnings: int
