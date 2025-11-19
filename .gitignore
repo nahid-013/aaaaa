@@ -69,3 +69,7 @@ htmlcov/
 
 # Alembic
 alembic/versions/*.pyc
+
+# Design and documentation drafts
+CODE.md
+DOCS_RU.md
