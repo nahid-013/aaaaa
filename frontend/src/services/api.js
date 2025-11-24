@@ -97,6 +97,24 @@ export const soloRunAPI = {
     api.get(`/solo-runs/pet/${petId}/history?limit=${limit}`)
 }
 
+// Elements API
+export const elementsAPI = {
+  getAll: () => api.get('/elements/'),
+  getById: (elementId) => api.get(`/elements/${elementId}`)
+}
+
+// Pet Species API
+export const speciesAPI = {
+  getAll: () => api.get('/pet-species/'),
+  getById: (speciesId) => api.get(`/pet-species/${speciesId}`)
+}
+
+// Quests API
+export const questsAPI = {
+  getUserQuests: (userId) => api.get(`/quests/user/${userId}`),
+  claimQuest: (userId, questId) => api.post(`/quests/user/${userId}/claim/${questId}`)
+}
+
 // Admin API
 export const adminAPI = {
   getAllUsers: (adminUserId, skip = 0, limit = 100) =>
